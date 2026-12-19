@@ -1,18 +1,25 @@
-# Teststrategie (geplant)
+# Teststrategie (Stand v0.1.0)
 
-Framework: **pytest** (neu, da in der Suite noch kein Testframework existiert). Testdaten werden in den Tests erzeugt (Pillow zeichnet Text in Bilder, PyMuPDF baut PDFs aus Bildern, `sqlite3` baut DBs) – keine produktiven Daten im Repo.
+Framework: **pytest** (neu, da in der Suite noch kein Testframework existiert). Testdaten werden in den Tests erzeugt (`tests/conftest.py`: Pillow zeichnet Text in Bilder, PyMuPDF baut PDFs aus Bildern, `sqlite3` baut DBs) – keine produktiven Daten im Repo.
 
-| Test | Art | Prüft |
+```bash
+python3 -m pip install -r requirements-dev.txt
+python3 -m pytest -rs
+```
+
+| Datei | Art | Prüft |
 |---|---|---|
-| `test_output.py` | Unit | Zielpfad `x.jpg → x.jpg.txt`, Aktualität per mtime, atomares Schreiben |
-| `test_sqlite.py` | Unit | Textspalten, BLOB/Zahlen ignoriert, `--max-rows`, read-only (Datei-Hash unverändert), allmydox.db erkannt und ausgeschlossen |
-| `test_pdf_scan.py` | Unit | Text-PDF → kein Ziel; Bild-PDF → OCR-Text; gemischt → nur Scan-Seiten, `\f`-Trenner |
-| `test_image.py` | Unit | gerendertes „Rechnung Müller“ wird erkannt; Bild ohne Text → keine Datei |
-| `test_runner.py` | Integration/E2E | Q-1 bis Q-6 aus Kap. 10 auf temporärem Ordner |
-| `test_allmydox_contract.py` | Integration | erzeugte TXT wird von `allmydox.extractor.extract` gelesen (nur wenn allmydox daneben ausgecheckt ist, sonst skip) |
-| `test_negative.py` | Negativ | defektes Bild, verschlüsselte PDF, keine Schreibrechte, Tesseract fehlt |
+| `tests/unit/test_output.py` | Unit | Zielpfad, Aktualität per mtime, atomares UTF-8-Schreiben |
+| `tests/unit/test_sqlite.py` | Unit/Negativ | Textwerte, BLOB/Zahlen ignoriert, `max_rows`, read-only, allmydox.db/Cache ausgeschlossen, Nicht-SQLite-`.db`, Tabellennamen mit Sonderzeichen |
+| `tests/unit/test_pdf_scan.py` | Unit/Negativ | Text-PDF übersprungen, Seiten-Erkennung, OCR mit `\f`, gemischte PDF nur Scan-Seiten, verschlüsselte PDF |
+| `tests/unit/test_image.py` | Unit/Negativ | OCR inkl. Umlaute, JPEG, leeres Bild, Icon, defektes Bild |
+| `tests/integration/test_runner.py` | Integration/E2E | Q-1 … Q-7, Exportordner, `.qea`, Typfilter, Probelauf, fehlender Ordner, fehlende Schreibrechte |
+| `tests/integration/test_cli.py` | API (CLI) | Aufruf, Exit-Codes, `--quiet` |
+| `tests/integration/test_allmydox_contract.py` | Vertrag | `allmydox.extractor.extract` liest die TXT (läuft, wenn allmydox neben addTxtFile liegt; CI checkt es aus) |
+| `tests/integration/test_gui_smoke.py` | E2E (GUI) | Fenster baut auf, ein Lauf über den Worker-Thread (offscreen) |
 
-OCR-Tests werden mit `pytest.mark.skipif(no tesseract)` markiert und im Bericht als *nicht ausgeführt* ausgewiesen, falls Tesseract fehlt. CI: GitHub Actions auf Ubuntu mit `apt install tesseract-ocr tesseract-ocr-deu`.
+Nicht vorgesehen, mit Begründung: Last-/Performancetests (Q-8 ist nur Richtwert, OCR-Dauer hängt an der Hardware), Berechtigungstests (keine Rollen), Installationstests (Setup-Skripte werden manuell geprüft).
 
-## Rückverfolgbarkeit
-Anforderung (Kap. 1.1/10) → Baustein (Kap. 5) → Test (Tabelle oben). Eine ausführliche `traceability.md` folgt mit der Implementierung.
+OCR-Tests sind mit `needs_ocr` markiert und werden ohne Tesseract als *skipped* gemeldet, nie als bestanden. CI: `.github/workflows/tests.yml` (Ubuntu, Python 3.10 und 3.13, Tesseract `deu`).
+
+Rückverfolgbarkeit: [traceability.md](traceability.md).

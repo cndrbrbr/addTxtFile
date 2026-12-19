@@ -1,4 +1,4 @@
-# 5. Bausteinsicht (geplant)
+# 5. Bausteinsicht (Stand v0.1.0)
 
 ```mermaid
 classDiagram
@@ -27,8 +27,9 @@ classDiagram
 | `main.py` | Kommandozeile, ruft `runner` |
 | `gui.py` | PyQt6-Oberfläche, Lauf in Worker-Thread |
 | `runner.py` | Ordner durchlaufen, Konverter wählen, Ausschlüsse (Kap. 8.3), Zähler (neu/übersprungen/Fehler) |
-| `converters/image.py` | Bild laden (Pillow), OCR |
+| `converters/image.py` | Bild laden (Pillow), OCR; mehrseitige TIFFs je Seite, `\f`-getrennt |
 | `converters/pdf_scan.py` | Textebene prüfen, gescannte Seiten mit 300 dpi rendern, OCR |
-| `converters/sqlite_db.py` | Tabellen + Textspalten auslesen |
+| `converters/sqlite_db.py` | Tabellen + Textwerte auslesen; *Umsetzung:* SQLite wird an der Dateisignatur erkannt (`Thumbs.db` u. ä. → übersprungen) |
+| `converters/__init__.py` | `Options` (alle Schwellwerte), `Skip` (Datei braucht keine TXT), Registry `all_converters()` |
 | `ocr.py` | dünne Hülle um pytesseract, Tesseract-Pfad unter Windows finden |
 | `output.py` | Zielpfad, Aktualitätsprüfung, atomares Schreiben (tmp + rename) |

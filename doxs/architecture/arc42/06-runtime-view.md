@@ -1,4 +1,4 @@
-# 6. Laufzeitsicht (geplant)
+# 6. Laufzeitsicht (Stand v0.1.0)
 
 ```mermaid
 sequenceDiagram
@@ -27,4 +27,4 @@ sequenceDiagram
     R-->>U: Statistik
 ```
 
-Fehler bei einer Datei (defektes Bild, verschlüsselte PDF, gesperrte DB) werden protokolliert; der Lauf geht mit der nächsten Datei weiter. Leerer Text → keine Datei.
+Fehler bei einer Datei (defektes Bild, verschlüsselte PDF, gesperrte DB) werden protokolliert; der Lauf geht mit der nächsten Datei weiter. Leerer Text → keine Datei. Fehlt Tesseract, werden nur die OCR-Dateien als Fehler gemeldet; SQLite läuft weiter (Q-7). Die GUI ruft denselben `runner` in einem `QThread` auf und kann nach der aktuellen Datei abbrechen.

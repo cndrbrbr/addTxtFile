@@ -1,6 +1,6 @@
 # 1. Einführung und Ziele
 
-> Status: **Zielarchitektur (geplant)**. Es existiert noch kein Code; das Repository enthält bisher nur README und LICENSE.
+> Status: **implementiert in v0.1.0** (Entwurf freigegeben mit PR #1). Abweichungen vom Entwurf sind in den Kapiteln als *Umsetzung* vermerkt.
 
 ## 1.1 Aufgabenstellung
 
