@@ -1,0 +1,32 @@
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: cndrbrbr/allmydox
+          path: _allmydox
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: System packages (Tesseract, Qt offscreen libs)
+        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-deu libegl1 libxkbcommon0 fonts-dejavu-core
+      - name: Python packages
+        run: |
+          pip install -r requirements-dev.txt
+          pip install python-docx openpyxl xlrd
+      - name: Link allmydox for the contract test
+        run: ln -s "$PWD/_allmydox" ../allmydox
+      - name: Tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m pytest -rs

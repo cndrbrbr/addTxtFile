@@ -4,7 +4,7 @@
 - UTF-8, `\n`, kein BOM.
 - **Kein Kopf mit Metadaten** im Text, damit Pfade/Dateinamen nicht als Substantive in allmydox landen. *(Annahme – offene Frage Q4)*
 - PDF: Seiten durch Leerzeile + Formfeed `\f` getrennt (allmydox ignoriert `\f`; erlaubt später seitengenaue Indexierung).
-- SQLite: je Tabelle ein Block `Tabelle <name>`, danach je Zeile die nicht-leeren Textwerte, durch ` | ` getrennt. Nur Spalten vom Typ TEXT/VARCHAR/CHAR/CLOB bzw. Werte vom Python-Typ `str`; Zahlen, BLOBs, IDs entfallen.
+- SQLite: je Tabelle ein Block `Tabelle <name>`, danach je Zeile die nicht-leeren Textwerte, durch ` | ` getrennt. *Umsetzung:* maßgeblich ist der Typ des Werts (SQLite ist dynamisch typisiert), nur `str`-Werte; Zahlen, BLOBs, IDs entfallen.
 
 ## 8.2 Idempotenz
 Ziel wird übersprungen, wenn `mtime(ziel) >= mtime(quelle)`. `--force` erzwingt Neuerzeugung. Schreiben erfolgt atomar (`.tmp` + `os.replace`), damit allmydox nie eine halbe Datei liest.

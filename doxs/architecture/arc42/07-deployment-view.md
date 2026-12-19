@@ -9,4 +9,4 @@ Tesseract wird **außerhalb** von pip installiert:
 | Windows | Installer von UB Mannheim, Sprachpaket Deutsch auswählen; Pfad wird automatisch unter `C:\Program Files\Tesseract-OCR` gesucht |
 | Linux | `sudo apt install tesseract-ocr tesseract-ocr-deu` |
 
-`setup.*` prüft, ob Tesseract gefunden wird, und gibt sonst einen Hinweis aus (installiert es nicht selbst).
+`setup.*` installiert `requirements.txt`, prüft, ob Tesseract gefunden wird, und gibt sonst einen Hinweis aus (installiert es nicht selbst).
