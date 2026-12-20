@@ -16,6 +16,8 @@ sequenceDiagram
             R->>O: is_up_to_date(datei)?
             alt aktuell und nicht --force
                 R-->>U: übersprungen (unverändert)
+            else gemerkt in .addtxtfile-skip.json (ADR-006)
+                R-->>U: übersprungen (gemerkt)
             else
                 R->>C: convert(datei)
                 C-->>R: text

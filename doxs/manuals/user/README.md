@@ -1,4 +1,4 @@
-# addTxtFile – Benutzerhandbuch (v0.1.0)
+# addTxtFile – Benutzerhandbuch (v0.2.0)
 
 ## Einführung
 Fotos von Whiteboards, eingescannte Briefe und Datenbanken tauchen in der Wortwolke von findethedox normalerweise nicht auf, weil allmydox darin keinen Text findet. addTxtFile liest den Text heraus und legt ihn als Textdatei direkt daneben. Nach dem nächsten allmydox-Lauf sind die Inhalte durchsuchbar.
@@ -20,6 +20,6 @@ Fotos von Whiteboards, eingescannte Briefe und Datenbanken tauchen in der Wortwo
 | Texterkennung in Bildern | `foto.jpg` → `foto.jpg.txt` |
 | Texterkennung in gescannten PDFs | `scan.pdf` → `scan.pdf.txt` (nur die gescannten Seiten) |
 | Text aus SQLite-Datenbanken | `daten.db` → `daten.db.txt` |
-| Inkrementell | Zweiter Lauf erzeugt nur Neues |
+| Inkrementell | Zweiter Lauf erzeugt nur Neues; Bilder ohne Text werden gemerkt |
 
 Nicht zutreffend: Dateneingabe, Visualisierung und Zusammenarbeit finden in findethedox statt; addTxtFile hat dafür keine eigenen Funktionen.

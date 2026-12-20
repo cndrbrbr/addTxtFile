@@ -67,10 +67,12 @@ class MainWindow(QMainWindow):
         for cb in (self.cb_image, self.cb_pdf, self.cb_sqlite):
             cb.setChecked(True)
         self.cb_force = QCheckBox("Alles neu erzeugen")
+        self.cb_skip = QCheckBox("Bilder ohne Text merken")
+        self.cb_skip.setChecked(True)
         self.lang = QLineEdit("deu+eng")
         self.lang.setMaximumWidth(110)
         row2 = QHBoxLayout()
-        for w in (self.cb_image, self.cb_pdf, self.cb_sqlite, self.cb_force):
+        for w in (self.cb_image, self.cb_pdf, self.cb_sqlite, self.cb_force, self.cb_skip):
             row2.addWidget(w)
         row2.addStretch(1)
         row2.addWidget(QLabel("OCR-Sprachen:"))
@@ -119,7 +121,8 @@ class MainWindow(QMainWindow):
             return
         types = {n for n, cb in (("image", self.cb_image), ("pdf", self.cb_pdf),
                                  ("sqlite", self.cb_sqlite)) if cb.isChecked()}
-        opts = Options(lang=self.lang.text().strip() or "deu+eng", types=types)
+        opts = Options(lang=self.lang.text().strip() or "deu+eng", types=types,
+                       use_skip_list=self.cb_skip.isChecked())
         self.log.clear()
         self.worker = Worker(root, opts, self.cb_force.isChecked())
         self.worker.line.connect(self.log.appendPlainText)

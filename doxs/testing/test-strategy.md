@@ -1,4 +1,4 @@
-# Teststrategie (Stand v0.1.0)
+# Teststrategie (Stand v0.2.0)
 
 Framework: **pytest** (neu, da in der Suite noch kein Testframework existiert). Testdaten werden in den Tests erzeugt (`tests/conftest.py`: Pillow zeichnet Text in Bilder, PyMuPDF baut PDFs aus Bildern, `sqlite3` baut DBs) – keine produktiven Daten im Repo.
 
@@ -23,3 +23,11 @@ Nicht vorgesehen, mit Begründung: Last-/Performancetests (Q-8 ist nur Richtwert
 OCR-Tests sind mit `needs_ocr` markiert und werden ohne Tesseract als *skipped* gemeldet, nie als bestanden. CI: `.github/workflows/tests.yml` (Ubuntu, Python 3.10 und 3.13, Tesseract `deu`).
 
 Rückverfolgbarkeit: [traceability.md](traceability.md).
+
+## ADR-006 (Merkliste, v0.2.0)
+| Datei | Art | Prüft |
+|---|---|---|
+| `tests/unit/test_skiplist.py` | Unit/Negativ | Laden/Speichern, Gültigkeit nach mtime/size/lang/min_words, defekte JSON wird ignoriert, leere Liste löscht Datei, verwaiste Einträge entfallen |
+| `tests/integration/test_runner.py` (erweitert) | Integration | Q-9: zweiter Lauf ruft OCR nicht auf (gezählt per monkeypatch auf `ocr.ocr_image`), geändertes Bild wird neu geprüft, `--force`/`--no-skip-list` umgehen die Liste, Fehler und Probeläufe werden nicht gemerkt, Bild mit Text verlässt die Liste, gemerkte Dateien auch ohne Tesseract übersprungen, Merkdatei nie als Quelle, schreibgeschützter Ordner und defekte Liste brechen nicht ab |
+| `tests/integration/test_cli.py` (erweitert) | API | `--no-skip-list` |
+| `tests/integration/test_allmydox_contract.py` (erweitert) | Vertrag | allmydox' Standard-Endungen erfassen `.addtxtfile-skip.json` nicht |

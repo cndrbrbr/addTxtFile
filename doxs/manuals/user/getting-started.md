@@ -10,6 +10,8 @@ Voraussetzung: addTxtFile und Tesseract sind installiert (siehe Administratorhan
 5. **Start** klicken. Im Log erscheint je Datei `geschrieben`, `übersprungen (Grund)` oder `Fehler`. **Abbrechen** stoppt nach der aktuellen Datei.
 6. Danach den Ordner wie gewohnt mit allmydox indexieren und in findethedox öffnen.
 
+*Bilder ohne Text merken* (Standard an) sorgt dafür, dass Fotos ohne Schrift beim nächsten Lauf nicht noch einmal geprüft werden.
+
 *Alles neu erzeugen* ankreuzen, wenn alle Textdateien unabhängig vom Datum neu entstehen sollen. *OCR-Sprachen* ist standardmäßig `deu+eng`.
 
 ## Mit der Kommandozeile

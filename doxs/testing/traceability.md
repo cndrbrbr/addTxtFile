@@ -17,3 +17,4 @@
 | allmydox liest Ausgabe (Kap. 3) | Dateischnittstelle | `test_allmydox_contract.py` |
 | CLI (ADR-005) | `main.py` | `test_cli.py::*` |
 | GUI (ADR-005) | `gui.py` | `test_gui_smoke.py` |
+| Q-9 Merkliste (ADR-006) | `skiplist.py`, `runner.py` | `test_skiplist.py::*`, `test_runner.py::test_q9_*`, `::test_force_and_no_skip_list_bypass`, `::test_errors_and_dry_run_are_not_remembered`, `::test_image_that_later_yields_text_leaves_list`, `::test_remembered_files_skip_even_without_tesseract`, `::test_readonly_folder_does_not_abort`, `::test_corrupt_list_is_reported_and_replaced`, `test_cli.py::test_cli_no_skip_list`, `test_allmydox_contract.py::test_allmydox_default_extensions_ignore_skip_list` |

@@ -10,6 +10,7 @@ class Options:
     pdf_dpi: int = 300
     max_rows: int = 100_000        # per SQLite table (arc42 8.4)
     min_image_px: int = 32
+    use_skip_list: bool = True     # remember textless OCR sources (ADR-006)
     include_qea: bool = False      # Sparx EA files are SQLite too (arc42 8.3)
     types: set = field(default_factory=lambda: {"image", "pdf", "sqlite"})
 

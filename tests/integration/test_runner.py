@@ -119,3 +119,116 @@ def test_unwritable_folder_reports_error(tmp_path):
     finally:
         tmp_path.chmod(0o755)
     assert s.failed == 1 and "Schreiben" in s.results[0].detail
+
+
+# --- ADR-006: Merkliste (Q-9) -------------------------------------------------
+
+import skiplist  # noqa: E402
+from PIL import Image  # noqa: E402
+
+
+def _count_ocr(monkeypatch, text="zu"):
+    calls = []
+
+    def fake(image, lang="deu+eng"):
+        calls.append(lang)
+        return text
+    monkeypatch.setattr(ocr, "ocr_image", fake)
+    monkeypatch.setattr(ocr, "check_tesseract", lambda: "fake")
+    return calls
+
+
+def _blank(path):
+    Image.new("RGB", (400, 300), "white").save(path)
+    return path
+
+
+def test_q9_second_run_does_not_ocr_again(tmp_path, monkeypatch):
+    calls = _count_ocr(monkeypatch)
+    _blank(tmp_path / "a.png")
+    sub = tmp_path / "sub"
+    sub.mkdir()
+    _blank(sub / "b.png")
+    s1 = runner.run(tmp_path)
+    assert len(calls) == 2 and s1.skipped == 2
+    assert (tmp_path / skiplist.FILENAME).is_file() and (sub / skiplist.FILENAME).is_file()
+    s2 = runner.run(tmp_path)
+    assert len(calls) == 2
+    assert all(r.detail.startswith("gemerkt:") for r in s2.results)
+    assert not list(tmp_path.rglob("*.json.txt"))  # the list itself is never a source
+
+
+def test_q9_changed_image_is_checked_again(tmp_path, monkeypatch):
+    calls = _count_ocr(monkeypatch)
+    a = _blank(tmp_path / "a.png")
+    _blank(tmp_path / "b.png")
+    runner.run(tmp_path)
+    Image.new("RGB", (500, 300), "white").save(a)
+    runner.run(tmp_path)
+    assert len(calls) == 3
+
+
+def test_force_and_no_skip_list_bypass(tmp_path, monkeypatch):
+    calls = _count_ocr(monkeypatch)
+    _blank(tmp_path / "a.png")
+    runner.run(tmp_path)
+    runner.run(tmp_path, force=True)
+    runner.run(tmp_path, Options(use_skip_list=False))
+    assert len(calls) == 3
+
+
+def test_image_that_later_yields_text_leaves_list(tmp_path, monkeypatch):
+    calls = _count_ocr(monkeypatch)
+    a = _blank(tmp_path / "a.png")
+    runner.run(tmp_path)
+    monkeypatch.setattr(ocr, "ocr_image", lambda image, lang="": "jetzt genug Text hier")
+    runner.run(tmp_path, force=True)
+    assert (tmp_path / "a.png.txt").exists()
+    assert not (tmp_path / skiplist.FILENAME).exists()
+
+
+def test_errors_and_dry_run_are_not_remembered(tmp_path, monkeypatch):
+    _count_ocr(monkeypatch)
+    (tmp_path / "kaputt.png").write_bytes(b"garbage")
+    _blank(tmp_path / "a.png")
+    runner.run(tmp_path, dry_run=True)
+    assert not (tmp_path / skiplist.FILENAME).exists()
+    runner.run(tmp_path)
+    files = __import__("json").loads((tmp_path / skiplist.FILENAME).read_text())["files"]
+    assert list(files) == ["a.png"]
+
+
+def test_remembered_files_skip_even_without_tesseract(tmp_path, monkeypatch):
+    _count_ocr(monkeypatch)
+    _blank(tmp_path / "a.png")
+    runner.run(tmp_path)
+    monkeypatch.setattr(ocr, "check_tesseract", lambda: (_ for _ in ()).throw(ocr.OcrUnavailable("weg")))
+    s = runner.run(tmp_path)
+    assert s.failed == 0 and s.results[0].detail.startswith("gemerkt:")
+
+
+def test_readonly_folder_does_not_abort(tmp_path, monkeypatch):
+    if os.name == "nt" or os.geteuid() == 0:
+        import pytest
+        pytest.skip("Schreibschutz per chmod nicht prüfbar (Windows/root)")
+    _count_ocr(monkeypatch)
+    _blank(tmp_path / "a.png")
+    notes = []
+    tmp_path.chmod(0o555)
+    try:
+        s = runner.run(tmp_path, log=notes.append)
+    finally:
+        tmp_path.chmod(0o755)
+    assert s.failed == 0 and s.skipped == 1
+    assert any(r.status == runner.NOTE and "nicht gespeichert" in r.detail for r in notes)
+
+
+def test_corrupt_list_is_reported_and_replaced(tmp_path, monkeypatch):
+    _count_ocr(monkeypatch)
+    _blank(tmp_path / "a.png")
+    (tmp_path / skiplist.FILENAME).write_text("{kaputt")
+    notes = []
+    s = runner.run(tmp_path, log=notes.append)
+    assert any(r.status == runner.NOTE and "unlesbar" in r.detail for r in notes)
+    assert len(s.results) == 1  # notes are not counted
+    assert "a.png" in (tmp_path / skiplist.FILENAME).read_text()

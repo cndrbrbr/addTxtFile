@@ -8,12 +8,13 @@ from typing import Callable
 
 import ocr
 import output
+import skiplist
 from converters import Options, Skip, all_converters
 
 # Folders written by exportPowerpointSlides / manageSparxRepos already carry text (arc42 8.3)
 EXPORT_MARKERS = ("Alle_Folientexte.txt", "names.txt")
 
-WRITTEN, SKIPPED, FAILED = "geschrieben", "übersprungen", "Fehler"
+WRITTEN, SKIPPED, FAILED, NOTE = "geschrieben", "übersprungen", "Fehler", "Hinweis"
 
 
 @dataclass
@@ -31,6 +32,8 @@ class Stats:
     results: list = field(default_factory=list)
 
     def add(self, r: Result):
+        if r.status == NOTE:  # informational, not counted
+            return
         self.results.append(r)
         if r.status == WRITTEN:
             self.written += 1
@@ -94,21 +97,52 @@ def run(root, opts: Options | None = None, force: bool = False, dry_run: bool = 
         except ocr.OcrUnavailable as exc:
             ocr_error = str(exc)
 
-    for i, (path, conv, reason) in enumerate(items, start=1):
-        if cancelled():
-            break
-        progress(i, len(items))
-        r = _one(path, conv, reason, opts, force, dry_run, ocr_error)
-        stats.add(r)
-        log(r)
+    use_list = opts.use_skip_list and not dry_run
+    lists: dict[Path, skiplist.SkipList] = {}
+
+    def skip_list_for(folder: Path) -> skiplist.SkipList:
+        if folder not in lists:
+            sl = skiplist.SkipList(folder, opts.lang, opts.min_words)
+            if sl.load_error:
+                log(Result(sl.path, NOTE, sl.load_error))
+            lists[folder] = sl
+        return lists[folder]
+
+    def flush(folder: Path):
+        sl = lists.pop(folder, None)
+        if sl is None:
+            return
+        try:
+            sl.save()
+        except OSError as exc:
+            log(Result(sl.path, NOTE, f"Merkliste nicht gespeichert: {exc}"))
+
+    try:
+        for i, (path, conv, reason) in enumerate(items, start=1):
+            if cancelled():
+                break
+            progress(i, len(items))
+            for done in [f for f in lists if f != path.parent]:
+                flush(done)  # os.walk order: a folder is finished once we leave it
+            sl = skip_list_for(path.parent) if use_list and conv is not None and conv.needs_ocr else None
+            r = _one(path, conv, reason, opts, force, dry_run, ocr_error, sl)
+            stats.add(r)
+            log(r)
+    finally:
+        for folder in list(lists):
+            flush(folder)
     return stats
 
 
-def _one(path, conv, reason, opts, force, dry_run, ocr_error) -> Result:
+def _one(path, conv, reason, opts, force, dry_run, ocr_error, sl=None) -> Result:
     if conv is None:
         return Result(path, SKIPPED, reason)
     if not force and output.is_up_to_date(path):
         return Result(path, SKIPPED, "unverändert")
+    if sl is not None and not force:
+        remembered = sl.lookup(path)
+        if remembered is not None:
+            return Result(path, SKIPPED, f"gemerkt: {remembered}")
     if conv.needs_ocr and ocr_error:
         return Result(path, FAILED, ocr_error)
     if dry_run:
@@ -116,13 +150,18 @@ def _one(path, conv, reason, opts, force, dry_run, ocr_error) -> Result:
     try:
         text = conv.convert(path, opts)
     except Skip as s:
-        return Result(path, SKIPPED, s.args[0] if s.args else "")
+        why = s.args[0] if s.args else ""
+        if sl is not None:
+            sl.record(path, why)  # ADR-006: only OCR skips are remembered, never errors
+        return Result(path, SKIPPED, why)
     except Exception as exc:  # one bad file must not stop the run (arc42 6)
         return Result(path, FAILED, f"{type(exc).__name__}: {exc}")
     try:
         output.write_atomic(output.target_path(path), text)
     except OSError as exc:
         return Result(path, FAILED, f"Schreiben fehlgeschlagen: {exc}")
+    if sl is not None:
+        sl.forget(path)
     detail = ""
     if getattr(conv, "last_truncated", None):
         detail = f"gekürzt auf {opts.max_rows} Zeilen: " + ", ".join(conv.last_truncated)

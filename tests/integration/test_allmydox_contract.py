@@ -23,3 +23,15 @@ def test_allmydox_extractor_reads_output(tmp_path):
     runner.run(tmp_path)
     pages = mod.extract(tmp_path / "kunden.db.txt")
     assert pages and pages[0][0] == 1 and "Müller GmbH" in pages[0][1]
+
+
+def test_allmydox_default_extensions_ignore_skip_list():
+    """allmydox scans only its default extensions; the skip list must not be one of them (ADR-006)."""
+    import skiplist
+    main_py = ALLMYDOX / "main.py"
+    if not main_py.is_file():
+        pytest.skip("allmydox nicht neben addTxtFile ausgecheckt")
+    src = main_py.read_text(encoding="utf-8")
+    assert '"txt"' in src  # sanity: we are looking at the default extension list
+    assert Path(skiplist.FILENAME).suffix.lstrip(".") not in ("txt", "pdf", "doc", "docx", "xls", "xlsx", "html", "htm")
+    assert '"json"' not in src
