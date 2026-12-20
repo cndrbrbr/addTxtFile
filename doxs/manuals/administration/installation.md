@@ -39,4 +39,5 @@ Bereits erzeugte TXT bleiben gültig. Nach einem Update mit besserer OCR einmal 
    find /pfad -type f \( -name '*.png.txt' -o -name '*.jpg.txt' -o -name '*.jpeg.txt' -o -name '*.tif.txt' -o -name '*.tiff.txt' -o -name '*.bmp.txt' -o -name '*.gif.txt' -o -name '*.webp.txt' -o -name '*.pdf.txt' -o -name '*.db.txt' -o -name '*.sqlite.txt' -o -name '*.sqlite3.txt' \) -print
    ```
    (erst mit `-print` prüfen, dann `-delete`). Danach in allmydox neu indexieren.
+   Die Merklisten entfernt `find /pfad -type f -name .addtxtfile-skip.json -delete` (Windows: `del /s /a:h \pfad\.addtxtfile-skip.json`).
 3. Tesseract über die Systemverwaltung entfernen.

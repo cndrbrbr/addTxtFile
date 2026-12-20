@@ -1,6 +1,6 @@
 # 1. Einführung und Ziele
 
-> Status: **implementiert in v0.1.0** (Entwurf freigegeben mit PR #1). Abweichungen vom Entwurf sind in den Kapiteln als *Umsetzung* vermerkt.
+> Status: **implementiert in v0.2.0** (Entwurf freigegeben mit PR #1). Abweichungen vom Entwurf sind in den Kapiteln als *Umsetzung* vermerkt.
 
 ## 1.1 Aufgabenstellung
 

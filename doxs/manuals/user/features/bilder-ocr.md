@@ -8,4 +8,4 @@
 6. **Voraussetzungen:** Tesseract mit passender Sprache.
 7. **Bedienung:** *Bilder (OCR)* ankreuzen, Start (bzw. `--types image`).
 8. **Ergebnis:** `whiteboard.jpg.txt` neben `whiteboard.jpg`.
-9. **Fehlerfälle/Einschränkungen:** Bilder ohne erkennbaren Text (< 3 Wörter) und Bilder unter 32 px erzeugen keine Datei. Handschrift wird kaum erkannt. Bilder in Exportordnern von exportPowerpointSlides/manageSparxRepos werden übersprungen, weil deren Text dort schon als TXT liegt. In findethedox öffnet ein Klick die TXT, nicht das Bild – der Dateiname zeigt, zu welchem Bild sie gehört.
+9. **Fehlerfälle/Einschränkungen:** Bilder ohne erkennbaren Text (< 3 Wörter) und Bilder unter 32 px erzeugen keine Datei; sie werden in `.addtxtfile-skip.json` gemerkt und erst nach einer Änderung wieder geprüft. Handschrift wird kaum erkannt. Bilder in Exportordnern von exportPowerpointSlides/manageSparxRepos werden übersprungen, weil deren Text dort schon als TXT liegt. In findethedox öffnet ein Klick die TXT, nicht das Bild – der Dateiname zeigt, zu welchem Bild sie gehört.

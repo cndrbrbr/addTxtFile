@@ -7,7 +7,7 @@ from pathlib import Path
 import runner
 from converters import Options
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -24,6 +24,8 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--max-rows", type=int, default=100_000, help="Max. Zeilen je SQLite-Tabelle")
     c.add_argument("--pdf-min-chars", type=int, default=20,
                    help="PDF-Seiten mit weniger Textzeichen gelten als gescannt")
+    c.add_argument("--no-skip-list", action="store_true",
+                   help="Bilder/Scans ohne Text nicht merken, jedes Mal neu per OCR prüfen")
     c.add_argument("--include-qea", action="store_true", help="Auch Sparx-EA .qea/.qeax auslesen")
     c.add_argument("-q", "--quiet", action="store_true", help="Nur Fehler und Statistik ausgeben")
     return p
@@ -37,14 +39,15 @@ def main(argv=None) -> int:
         print(f"Unbekannte Typen: {', '.join(sorted(unknown))}", file=sys.stderr)
         return 2
     opts = Options(lang=args.lang, max_rows=args.max_rows, pdf_min_chars=args.pdf_min_chars,
-                   include_qea=args.include_qea, types=types)
+                   include_qea=args.include_qea, types=types,
+                   use_skip_list=not args.no_skip_list)
     root = Path(args.directory)
     if not root.is_dir():
         print(f"Fehler: '{root}' ist kein Ordner.", file=sys.stderr)
         return 2
 
     def log(r: runner.Result):
-        if args.quiet and r.status != runner.FAILED:
+        if args.quiet and r.status not in (runner.FAILED, runner.NOTE):
             return
         try:
             rel = r.path.relative_to(root.resolve())

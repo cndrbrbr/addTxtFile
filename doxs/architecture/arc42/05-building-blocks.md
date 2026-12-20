@@ -1,4 +1,4 @@
-# 5. Bausteinsicht (Stand v0.1.0)
+# 5. Bausteinsicht (Stand v0.2.0)
 
 ```mermaid
 classDiagram
@@ -10,6 +10,8 @@ classDiagram
     class ScannedPdfConverter
     class SqliteConverter
     class ocr { ocr_image(PIL.Image, lang) str ; check_tesseract() }
+    class skiplist { SkipList(folder, lang, min_words) ; lookup(path) ; record(path, reason) ; forget(path) ; save() }
+    runner --> skiplist
     class output { target_path(src) ; is_up_to_date(src) ; write_atomic(path, text) }
     main --> runner
     gui --> runner
@@ -32,5 +34,5 @@ classDiagram
 | `converters/sqlite_db.py` | Tabellen + Textwerte auslesen; *Umsetzung:* SQLite wird an der Dateisignatur erkannt (`Thumbs.db` u. ä. → übersprungen) |
 | `converters/__init__.py` | `Options` (alle Schwellwerte), `Skip` (Datei braucht keine TXT), Registry `all_converters()` |
 | `ocr.py` | dünne Hülle um pytesseract, Tesseract-Pfad unter Windows finden |
-| `skiplist.py` *(geplant, ADR-006)* | Merkdatei je Ordner laden, prüfen, aktualisieren, atomar schreiben |
+| `skiplist.py` (ADR-006) | Merkdatei je Ordner laden, prüfen, aktualisieren, atomar schreiben |
 | `output.py` | Zielpfad, Aktualitätsprüfung, atomares Schreiben (tmp + rename) |

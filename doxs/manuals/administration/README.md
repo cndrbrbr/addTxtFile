@@ -1,4 +1,4 @@
-# addTxtFile – Administratorhandbuch (v0.1.0)
+# addTxtFile – Administratorhandbuch (v0.2.0)
 
 ## Systemübersicht
 addTxtFile ist ein lokales Python-Werkzeug der findthedocx-Suite. Es liest Bilder, gescannte PDFs und SQLite-Datenbanken und legt daneben `<datei>.<ext>.txt` ab, die allmydox indexiert. Architektur: [arc42](../../architecture/arc42/01-introduction.md), Entscheidungen: [ADRs](../../architecture/adr/).
