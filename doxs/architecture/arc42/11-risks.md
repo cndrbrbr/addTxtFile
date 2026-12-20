@@ -8,6 +8,6 @@
 | Pillow-Standardschrift ohne Umlaute | nur Testdaten betroffen | Tests nutzen DejaVu/Arial (CI installiert `fonts-dejavu-core`) |
 | Doppel-Indexierung mit anderen Exportern | verzerrte Häufigkeiten | Ausschlüsse Kap. 8.3 |
 | Schreibrechte im Dokumentordner fehlen (z.B. Netzlaufwerk) | keine Ausgabe | Fehler je Datei; alternativer Ausgabeordner wäre neue Entscheidung |
-| Bilder/Scans ohne Text bekommen keine TXT und werden deshalb bei **jedem** Lauf erneut per OCR geprüft | lange Folgeläufe bei großen Fotoordnern | offen: Merkliste übersprungener Dateien (z. B. versteckte Datei je Ordner) wäre eine neue Entscheidung; bis dahin `--types` nutzen |
+| Bilder/Scans ohne Text bekommen keine TXT und werden deshalb bei **jedem** Lauf erneut per OCR geprüft | lange Folgeläufe bei großen Fotoordnern | *geplant:* Merkdatei je Ordner (ADR-006, Proposed) |
 | Große SQLite-DBs | lange Laufzeit, riesige TXT | `--max-rows` |
 | Tesseract als Fremdinstallation | Setup-Hürde unter Windows | Prüfung + Anleitung im Admin-Handbuch |

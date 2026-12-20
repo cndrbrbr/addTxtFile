@@ -32,4 +32,5 @@ classDiagram
 | `converters/sqlite_db.py` | Tabellen + Textwerte auslesen; *Umsetzung:* SQLite wird an der Dateisignatur erkannt (`Thumbs.db` u. ä. → übersprungen) |
 | `converters/__init__.py` | `Options` (alle Schwellwerte), `Skip` (Datei braucht keine TXT), Registry `all_converters()` |
 | `ocr.py` | dünne Hülle um pytesseract, Tesseract-Pfad unter Windows finden |
+| `skiplist.py` *(geplant, ADR-006)* | Merkdatei je Ordner laden, prüfen, aktualisieren, atomar schreiben |
 | `output.py` | Zielpfad, Aktualitätsprüfung, atomares Schreiben (tmp + rename) |

@@ -9,6 +9,8 @@
 ## 8.2 Idempotenz
 Ziel wird übersprungen, wenn `mtime(ziel) >= mtime(quelle)`. `--force` erzwingt Neuerzeugung. Schreiben erfolgt atomar (`.tmp` + `os.replace`), damit allmydox nie eine halbe Datei liest.
 
+*Geplant (ADR-006, Proposed):* Bilder und Scan-PDFs, die ohne TXT übersprungen wurden, stehen in einer Merkdatei `.addtxtfile-skip.json` im jeweiligen Ordner (mtime, Größe, Grund, Sprache, Mindestwortzahl). Unveränderte Einträge werden ohne OCR übersprungen; `--force` oder `--no-skip-list` umgehen das.
+
 ## 8.3 Ausschlüsse (Doppel-Indexierung vermeiden)
 | Regel | Grund |
 |---|---|

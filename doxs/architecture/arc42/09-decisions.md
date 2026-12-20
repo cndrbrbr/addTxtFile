@@ -7,3 +7,4 @@
 | [ADR-003](../adr/ADR-003-scan-pdf-erkennung.md) | Scan-PDF-Erkennung seitenweise mit PyMuPDF | Proposed |
 | [ADR-004](../adr/ADR-004-datenbanken-sqlite-zuerst.md) | Datenbanken: v0.1 nur SQLite | Proposed |
 | [ADR-005](../adr/ADR-005-cli-und-gui.md) | CLI-Kern plus PyQt6-GUI | Proposed |
+| [ADR-006](../adr/ADR-006-merkliste-ohne-text.md) | Merkliste für Quellen ohne verwertbaren Text | Proposed |
